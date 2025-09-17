@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video SEO Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #121212;
+            color: #E0E0E0;
+        }
+        .container {
+            max-width: 800px;
+        }
+        .card {
+            background-color: #1E1E1E;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .btn-primary {
+            background-color: #6366F1;
+            transition: background-color 0.2s ease-in-out;
+        }
+        .btn-primary:hover {
+            background-color: #4F46E5;
+        }
+        .spinner {
+            border-top-color: #6366F1;
+            border-left-color: #6366F1;
+            animation: spinner-spin 0.8s linear infinite;
+        }
+        @keyframes spinner-spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+        .copy-btn {
+            color: #9CA3AF;
+            transition: color 0.2s;
+        }
+        .copy-btn:hover {
+            color: #6B7280;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8 flex items-center justify-center min-h-screen">
+
+    <div class="container mx-auto p-6 md:p-10 card">
+        <div class="text-xs text-gray-500 mb-4 text-right" id="userIdDisplay"></div>
+        <h1 class="text-4xl md:text-5xl font-bold text-center mb-4">Video SEO Generator</h1>
+        <p class="text-center text-gray-400 mb-8">Enter a topic and get instant title ideas and tags to optimize your video.</p>
+
+        <div class="flex flex-col md:flex-row items-center space-y-4 md:space-y-0 md:space-x-4 mb-8">
+            <input type="text" id="topicInput" placeholder="e.g., How to cook pasta, Learn Python in 10 minutes" class="flex-grow w-full px-4 py-3 rounded-lg bg-gray-700 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <button id="generateBtn" class="w-full md:w-auto px-6 py-3 font-semibold rounded-lg btn-primary focus:outline-none focus:ring-2 focus:ring-indigo-500 flex items-center justify-center">
+                Generate
+            </button>
+        </div>
+
+        <div id="loading" class="hidden flex justify-center items-center py-8">
+            <div class="spinner w-8 h-8 rounded-full border-4 border-gray-500"></div>
+            <p class="ml-4 text-gray-400">Generating ideas...</p>
+        </div>
+
+        <div id="results" class="hidden">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-2xl font-semibold">Generated Ideas</h2>
+                <button id="saveBtn" class="px-4 py-2 font-semibold text-sm rounded-lg bg-green-500 hover:bg-green-600 transition-colors">
+                    Save
+                </button>
+            </div>
+            <div class="mb-8 p-4 bg-gray-800 rounded-lg">
+                <!-- Titles Section -->
+                <h3 class="text-xl font-semibold mb-2 flex items-center">
+                    Title Ideas
+                    <button id="copyTitlesBtn" class="copy-btn ml-2" title="Copy titles">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path d="M8 3a1 1 0 011-1h2a1 1 0 110 2H9a1 1 0 01-1-1z" />
+                            <path d="M6 3a2 2 0 00-2 2v11a2 2 0 002 2h8a2 2 0 002-2V5a2 2 0 00-2-2 3 3 0 013 3v11a3 3 0 01-3 3H6a3 3 0 01-3-3V5a3 3 0 013-3z" />
+                        </svg>
+                    </button>
+                </h3>
+                <ul id="titlesList" class="space-y-2 list-disc list-inside text-gray-300">
+                    <!-- Titles will be inserted here -->
+                </ul>
+                <hr class="border-t border-gray-700 my-4">
+                
+                <!-- Tags Section -->
+                <h3 class="text-xl font-semibold mb-2 flex items-center">
+                    Relevant Tags
+                    <button id="copyTagsBtn" class="copy-btn ml-2" title="Copy tags">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path d="M8 3a1 1 0 011-1h2a1 1 0 110 2H9a1 1 0 01-1-1z" />
+                            <path d="M6 3a2 2 0 00-2 2v11a2 2 0 002 2h8a2 2 0 002-2V5a2 2 0 00-2-2 3 3 0 013 3v11a3 3 0 01-3 3H6a3 3 0 01-3-3V5a3 3 0 013-3z" />
+                        </svg>
+                    </button>
+                </h3>
+                <p id="tagsOutput" class="text-gray-300 break-words">
+                    <!-- Tags will be inserted here -->
+                </p>
+                <hr class="border-t border-gray-700 my-4">
+
+                <!-- Script Outline Section -->
+                <h3 class="text-xl font-semibold mb-2 flex items-center">
+                    Video Script Outline
+                    <button id="copyOutlineBtn" class="copy-btn ml-2" title="Copy outline">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path d="M8 3a1 1 0 011-1h2a1 1 0 110 2H9a1 1 0 01-1-1z" />
+                            <path d="M6 3a2 2 0 00-2 2v11a2 2 0 002 2h8a2 2 0 002-2V5a2 2 0 00-2-2 3 3 0 013 3v11a3 3 0 01-3 3H6a3 3 0 01-3-3V5a3 3 0 013-3z" />
+                        </svg>
+                    </button>
+                </h3>
+                <ul id="outlineList" class="space-y-2 list-none text-gray-300">
+                    <!-- Outline will be inserted here -->
+                </ul>
+                <hr class="border-t border-gray-700 my-4">
+
+                <!-- Thumbnail & Hook Section -->
+                <h3 class="text-xl font-semibold mb-2">Thumbnail & Hook Strategy</h3>
+                <p id="thumbnailHookOutput" class="text-gray-300">
+                    <!-- Thumbnail and hook strategy will be inserted here -->
+                </p>
+            </div>
+        </div>
+
+        <div id="history" class="mt-10 hidden">
+            <h2 class="text-2xl font-semibold mb-4">Saved Ideas</h2>
+            <div id="historyList" class="space-y-4">
+                <!-- Saved ideas will be dynamically inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, addDoc, onSnapshot, collection, query, setLogLevel, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Firebase Global Variables
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        let db, auth, userId;
+        let lastGeneratedData = null;
+
+        setLogLevel('debug');
+
+        function initializeFirebase() {
+            try {
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                onAuthStateChanged(auth, async (user) => {
+                    if (user) {
+                        userId = user.uid;
+                        document.getElementById('userIdDisplay').textContent = `User ID: ${userId}`;
+                        loadIdeas(userId);
+                        console.log("Firebase initialized and user signed in:", userId);
+                    } else {
+                        // Sign in with the custom token if available, otherwise anonymously
+                        if (initialAuthToken) {
+                            await signInWithCustomToken(auth, initialAuthToken);
+                        } else {
+                            await signInAnonymously(auth);
+                            userId = auth.currentUser?.uid || crypto.randomUUID();
+                            document.getElementById('userIdDisplay').textContent = `User ID: ${userId}`;
+                            loadIdeas(userId);
+                        }
+                    }
+                });
+            } catch (error) {
+                console.error("Firebase initialization error:", error);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeFirebase();
+
+            const topicInput = document.getElementById('topicInput');
+            const generateBtn = document.getElementById('generateBtn');
+            const saveBtn = document.getElementById('saveBtn');
+            const loadingIndicator = document.getElementById('loading');
+            const resultsDiv = document.getElementById('results');
+            const titlesList = document.getElementById('titlesList');
+            const tagsOutput = document.getElementById('tagsOutput');
+            const outlineList = document.getElementById('outlineList');
+            const thumbnailHookOutput = document.getElementById('thumbnailHookOutput');
+            const copyTitlesBtn = document.getElementById('copyTitlesBtn');
+            const copyTagsBtn = document.getElementById('copyTagsBtn');
+            const copyOutlineBtn = document.getElementById('copyOutlineBtn');
+
+            generateBtn.addEventListener('click', async () => {
+                const topic = topicInput.value.trim();
+                if (!topic) {
+                    showCustomAlert('Please enter a topic.');
+                    return;
+                }
+
+                showLoading();
+                try {
+                    const response = await generateViralIdeas(topic);
+                    const parsedResponse = JSON.parse(response);
+                    lastGeneratedData = { topic, ...parsedResponse };
+                    displayResults(parsedResponse);
+                } catch (error) {
+                    console.error('Error generating content:', error);
+                    showCustomAlert('An error occurred. Please try again.');
+                    hideLoading();
+                }
+            });
+
+            saveBtn.addEventListener('click', async () => {
+                if (!lastGeneratedData) {
+                    showCustomAlert('Please generate ideas first!');
+                    return;
+                }
+                saveBtn.textContent = 'Saving...';
+                saveBtn.disabled = true;
+                await saveIdea(lastGeneratedData);
+                saveBtn.textContent = 'Saved!';
+                setTimeout(() => {
+                    saveBtn.textContent = 'Save';
+                    saveBtn.disabled = false;
+                }, 2000);
+            });
+
+            copyTitlesBtn.addEventListener('click', () => copyToClipboard(titlesList.innerText, copyTitlesBtn));
+            copyTagsBtn.addEventListener('click', () => copyToClipboard(tagsOutput.innerText, copyTagsBtn));
+            copyOutlineBtn.addEventListener('click', () => copyToClipboard(outlineList.innerText, copyOutlineBtn));
+
+            function showLoading() {
+                resultsDiv.classList.add('hidden');
+                loadingIndicator.classList.remove('hidden');
+            }
+
+            function hideLoading() {
+                loadingIndicator.classList.add('hidden');
+            }
+
+            function displayResults(data) {
+                titlesList.innerHTML = data.titles.map(title => `<li>${title}</li>`).join('');
+                tagsOutput.textContent = data.tags.join(', ');
+                outlineList.innerHTML = `
+                    <li class="font-bold">Hook:</li>
+                    <li>${data.outline.hook}</li>
+                    <li class="font-bold mt-2">Key Points:</li>
+                    ${data.outline.points.map(point => `<li>- ${point}</li>`).join('')}
+                    <li class="font-bold mt-2">Call to Action:</li>
+                    <li>${data.outline.cta}</li>
+                `;
+                thumbnailHookOutput.textContent = data.thumbnailAndHook;
+                hideLoading();
+                resultsDiv.classList.remove('hidden');
+            }
+
+            function showCustomAlert(message) {
+                const alertBox = document.createElement('div');
+                alertBox.textContent = message;
+                alertBox.style.cssText = `
+                    position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+                    background-color: #E53E3E; color: white; padding: 1rem 2rem; border-radius: 0.5rem;
+                    z-index: 1000; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+                    animation: fadeIn 0.3s ease-in-out;
+                `;
+                document.body.appendChild(alertBox);
+
+                setTimeout(() => {
+                    alertBox.style.animation = 'fadeOut 0.3s ease-in-out forwards';
+                    setTimeout(() => alertBox.remove(), 300);
+                }, 3000);
+            }
+
+            function copyToClipboard(text, button) {
+                const tempInput = document.createElement('textarea');
+                tempInput.value = text;
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                document.execCommand('copy');
+                document.body.removeChild(tempInput);
+
+                const originalTitle = button.title;
+                button.title = 'Copied!';
+                setTimeout(() => {
+                    button.title = originalTitle;
+                }, 1500);
+            }
+        });
+
+        async function saveIdea(idea) {
+            try {
+                if (!db || !userId) {
+                    showCustomAlert("Authentication is not ready. Please wait a moment.");
+                    return;
+                }
+                const ideasCollection = collection(db, `artifacts/${appId}/users/${userId}/video_ideas`);
+                await addDoc(ideasCollection, {
+                    ...idea,
+                    timestamp: serverTimestamp()
+                });
+                console.log("Idea saved successfully!");
+            } catch (e) {
+                console.error("Error adding document: ", e);
+                showCustomAlert("Error saving idea. Check console for details.");
+            }
+        }
+
+        function loadIdeas(currentUserId) {
+            if (!db || !currentUserId) return;
+            const ideasCollection = collection(db, `artifacts/${appId}/users/${currentUserId}/video_ideas`);
+            const q = query(ideasCollection);
+
+            onSnapshot(q, (snapshot) => {
+                const historyList = document.getElementById('historyList');
+                const historyDiv = document.getElementById('history');
+                historyDiv.classList.remove('hidden');
+                historyList.innerHTML = '';
+                
+                const docs = [];
+                snapshot.forEach((doc) => docs.push(doc.data()));
+                
+                // Sort by timestamp in descending order
+                docs.sort((a, b) => (b.timestamp?.toMillis() || 0) - (a.timestamp?.toMillis() || 0));
+
+                if (docs.length === 0) {
+                    historyList.innerHTML = '<p class="text-gray-500 text-center">No saved ideas yet. Generate and save some!</p>';
+                    return;
+                }
+
+                docs.forEach((data) => {
+                    const ideaCard = document.createElement('div');
+                    ideaCard.className = 'card p-4 mb-4';
+                    ideaCard.innerHTML = `
+                        <h3 class="text-xl font-bold mb-2">${data.topic}</h3>
+                        <p class="font-semibold text-gray-400">Titles:</p>
+                        <ul class="list-disc list-inside text-gray-300 mb-2">
+                            ${data.titles.map(title => `<li>${title}</li>`).join('')}
+                        </ul>
+                        <p class="font-semibold text-gray-400">Tags:</p>
+                        <p class="text-gray-300 break-words mb-2">${data.tags.join(', ')}</p>
+                        <p class="font-semibold text-gray-400">Video Script Outline:</p>
+                        <ul class="list-none text-gray-300 mb-2">
+                            <li class="font-bold">Hook:</li>
+                            <li>${data.outline.hook}</li>
+                            <li class="font-bold mt-2">Key Points:</li>
+                            ${data.outline.points.map(point => `<li>- ${point}</li>`).join('')}
+                            <li class="font-bold mt-2">Call to Action:</li>
+                            <li>${data.outline.cta}</li>
+                        </ul>
+                        <p class="font-semibold text-gray-400">Thumbnail & Hook Strategy:</p>
+                        <p class="text-gray-300">${data.thumbnailAndHook}</p>
+                    `;
+                    historyList.appendChild(ideaCard);
+                });
+            }, (error) => {
+                console.error("Error loading ideas: ", error);
+            });
+        }
+
+        async function generateViralIdeas(topic) {
+            const apiKey = ""; // Canvas will provide this in runtime
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+            const systemInstruction = "You are a world-class YouTube SEO and content creation expert. Your task is to generate a list of highly clickable, engaging video titles and relevant, searchable tags for a given topic. You will also provide a strategic video script outline and a thumbnail and hook strategy to maximize viral potential. The titles, tags, outline, and strategy must be in a JSON object format.";
+            const payload = {
+                contents: [{
+                    parts: [{ text: `Generate a complete video strategy including 5 title ideas, 10 tags, a video script outline (hook, 3-5 key points, and call to action), and a thumbnail/hook strategy for the topic: "${topic}".` }]
+                }],
+                systemInstruction: {
+                    parts: [{ text: systemInstruction }]
+                },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            "titles": { "type": "ARRAY", "items": { "type": "STRING" } },
+                            "tags": { "type": "ARRAY", "items": { "type": "STRING" } },
+                            "outline": {
+                                "type": "OBJECT",
+                                "properties": {
+                                    "hook": { "type": "STRING" },
+                                    "points": { "type": "ARRAY", "items": { "type": "STRING" } },
+                                    "cta": { "type": "STRING" }
+                                }
+                            },
+                            "thumbnailAndHook": { "type": "STRING" }
+                        }
+                    }
+                }
+            };
+            let response;
+            let retries = 0;
+            const maxRetries = 5;
+            const baseDelay = 1000;
+            while (retries < maxRetries) {
+                try {
+                    response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (response.status === 429) {
+                        const delay = baseDelay * Math.pow(2, retries);
+                        retries++;
+                        await new Promise(res => setTimeout(res, delay));
+                        continue;
+                    }
+                    if (!response.ok) {
+                        const errorText = await response.text();
+                        throw new Error(`HTTP error! status: ${response.status}, message: ${errorText}`);
+                    }
+                    const result = await response.json();
+                    const generatedContent = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (!generatedContent) {
+                        throw new Error('No content generated by the model.');
+                    }
+                    return generatedContent;
+                } catch (error) {
+                    if (retries < maxRetries - 1) {
+                        const delay = baseDelay * Math.pow(2, retries);
+                        retries++;
+                        await new Promise(res => setTimeout(res, delay));
+                    } else {
+                        throw error;
+                    }
+                }
+            }
+        }
+
+        const styleSheet = document.createElement("style");
+        styleSheet.innerHTML = `
+            @keyframes fadeIn { from { opacity: 0; transform: translate(-50%, -20px); } to { opacity: 1; transform: translate(-50%, 0); } }
+            @keyframes fadeOut { from { opacity: 1; transform: translate(-50%, 0); } to { opacity: 0; transform: translate(-50%, -20px); } }
+        `;
+        document.head.appendChild(styleSheet);
+    </script>
+</body>
+</html>
